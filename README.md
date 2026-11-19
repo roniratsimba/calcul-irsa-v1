@@ -41,9 +41,10 @@ L'IRSA est calculé selon un barème progressif par tranches
 calcul-irsa-v1/
 ├── src/
 │   ├── App.tsx              # Composant principal avec navigation
+│   ├── sections/            # Calculateur, guide et formulaire Avis
 │   ├── irsaCalculator.ts    # Logique de calcul IRSA
+│   ├── index.css            # Styles partagés
 │   └── main.tsx             # Point d'entrée React
-├── public/                   # Assets statiques
 ├── package.json              # Dépendances du projet
 └── vite.config.ts           # Configuration Vite
 ```
@@ -54,7 +55,14 @@ calcul-irsa-v1/
 - **Sans dépendance IA** : Pas de Google Gemini, OpenAI ou autres services d'IA
 - **Responsive** : Adapté mobile, tablette et desktop
 - **Performance** : Calcul instantané sans latence
-- **Sécurité** : Pas de stockage de données sensibles
+
+## Sécurité et données
+
+Les montants saisis dans le calculateur restent dans le navigateur. L’onglet Avis transmet le nom, l’adresse e-mail et le message à Formspree lors de l’envoi.
+
+`npm run build` ajoute une politique de sécurité du contenu (CSP) au HTML produit. Elle limite les scripts à la même origine et autorise les connexions vers Formspree ainsi que les polices Google.
+
+Les en-têtes HTTP de production, dont HSTS et la protection contre l’intégration en iframe, dépendent de l’hébergeur. La protection antispam et les limites d’envoi relèvent de la configuration Formspree.
 
 ## 📄 Licence
 

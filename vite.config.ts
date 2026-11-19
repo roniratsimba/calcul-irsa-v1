@@ -5,7 +5,34 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [
+      react(),
+      tailwindcss(),
+      {
+        name: 'production-content-security-policy',
+        apply: 'build',
+        transformIndexHtml() {
+          return [{
+            tag: 'meta',
+            attrs: {
+              'http-equiv': 'Content-Security-Policy',
+              content: [
+                "default-src 'self'",
+                "script-src 'self'",
+                "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+                "font-src 'self' https://fonts.gstatic.com",
+                "img-src 'self' data:",
+                "connect-src 'self' https://formspree.io",
+                "object-src 'none'",
+                "base-uri 'none'",
+                "form-action 'none'",
+              ].join('; '),
+            },
+            injectTo: 'head-prepend',
+          }];
+        },
+      },
+    ],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

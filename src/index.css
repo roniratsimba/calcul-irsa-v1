@@ -37,7 +37,53 @@ body {
   color: var(--color-text-primary);
   font-family: var(--font-sans);
   transition: background-color 0.3s ease, color 0.3s ease;
-  overflow-x: hidden;
+}
+
+.primary-action {
+  background: var(--color-blue-700);
+  color: white;
+  font-weight: 600;
+  border-radius: 0.75rem;
+  transition: background-color 150ms ease;
+}
+
+.primary-action:hover {
+  background: var(--color-blue-800);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--color-blue-400);
+  outline-offset: 3px;
+}
+
+.light-mode button:focus-visible {
+  outline-color: var(--color-blue-700);
+}
+
+.result-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  gap: 0.75rem;
+  align-items: baseline;
+  padding-block: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.result-row > :last-child {
+  max-width: 12ch;
+  justify-self: end;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 640px) {
+  .result-row > :last-child {
+    max-width: 24ch;
+  }
 }
 
 .light-mode body {
