@@ -1,0 +1,310 @@
+@layer components {
+  .app-shell {
+    @apply min-h-screen text-white transition-colors duration-300;
+    background: #0e2a47 url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' version='1.1' xmlns:xlink='http://www.w3.org/1999/xlink' xmlns:svgjs='http://svgjs.dev/svgjs' width='1440' height='560' preserveAspectRatio='none' viewBox='0 0 1440 560'%3e%3cg mask='url(%26quot%3b%23SvgjsMask1000%26quot%3b)' fill='none'%3e%3crect width='1440' height='560' x='0' y='0' fill='%230e2a47'%3e%3c/rect%3e%3cpath d='M0%2c606.736C130.701%2c621.091%2c271.748%2c665.613%2c386.434%2c601.302C502.234%2c536.366%2c560.311%2c400.12%2c596.332%2c272.336C629.198%2c155.745%2c602.925%2c35.525%2c579.416%2c-83.307C557.061%2c-196.305%2c528.276%2c-306.299%2c463.074%2c-401.256C392.109%2c-504.606%2c314.556%2c-630.08%2c190.69%2c-649.429C66.444%2c-668.837%2c-37.154%2c-559.778%2c-145.744%2c-496.359C-229.522%2c-447.431%2c-310.234%2c-397.102%2c-370.943%2c-321.424C-429.934%2c-247.887%2c-469.415%2c-162.606%2c-487.675%2c-70.117C-506.677%2c26.127%2c-501.875%2c123.031%2c-477.453%2c218.045C-449.038%2c328.594%2c-423.995%2c449.951%2c-335.477%2c522.013C-244.183%2c596.334%2c-117.017%2c593.884%2c0%2c606.736' fill='%230b2239'%3e%3c/path%3e%3cpath d='M1440 1068.711C1570.607 1066.49 1703.255 1211.001 1816.2069999999999 1145.3890000000001 1927.722 1080.612 1892.941 907.346 1930.2939999999999 783.91 1961.779 679.864 2010.934 585.262 2018.519 476.822 2027.673 345.954 2073 184.399 1978.6 93.30099999999999 1882.329 0.3970000000000482 1718.7 82.351 1586.7640000000001 60.16699999999997 1475.917 41.528999999999996 1378.01-48.668000000000006 1267.875-26.202999999999975 1155.531-3.2870000000000346 1082.326 98.77499999999998 1001.043 179.64100000000002 913.33 266.905 785.146 341.063 774.788 464.35699999999997 764.411 587.88 903.822 668.724 950.3009999999999 783.638 999.948 906.384 941.049 1091.714 1055.478 1158.328 1171.57 1225.9099999999999 1305.689 1070.995 1440 1068.711' fill='%23113255'%3e%3c/path%3e%3c/g%3e%3cdefs%3e%3cmask id='SvgjsMask1000'%3e%3crect width='1440' height='560' fill='white'%3e%3c/rect%3e%3c/mask%3e%3c/defs%3e%3c/svg%3e") center / cover no-repeat;
+  }
+
+  .app-shell.light-mode {
+    @apply text-slate-900;
+    background-color: #f0f4f8;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' version='1.1' xmlns:xlink='http://www.w3.org/1999/xlink' xmlns:svgjs='http://svgjs.dev/svgjs' width='1440' height='560' preserveAspectRatio='none' viewBox='0 0 1440 560'%3e%3cg mask='url(%26quot%3b%23SvgjsMask1000%26quot%3b)' fill='none'%3e%3crect width='1440' height='560' x='0' y='0' fill='%23f0f4f8'%3e%3c/rect%3e%3cpath d='M0%2c606.736C130.701%2c621.091%2c271.748%2c665.613%2c386.434%2c601.302C502.234%2c536.366%2c560.311%2c400.12%2c596.332%2c272.336C629.198%2c155.745%2c602.925%2c35.525%2c579.416%2c-83.307C557.061%2c-196.305%2c528.276%2c-306.299%2c463.074%2c-401.256C392.109%2c-504.606%2c314.556%2c-630.08%2c190.69%2c-649.429C66.444%2c-668.837%2c-37.154%2c-559.778%2c-145.744%2c-496.359C-229.522%2c-447.431%2c-310.234%2c-397.102%2c-370.943%2c-321.424C-429.934%2c-247.887%2c-469.415%2c-162.606%2c-487.675%2c-70.117C-506.677%2c26.127%2c-501.875%2c123.031%2c-477.453%2c218.045C-449.038%2c328.594%2c-423.995%2c449.951%2c-335.477%2c522.013C-244.183%2c596.334%2c-117.017%2c593.884%2c0%2c606.736' fill='%23e8eef5'%3e%3c/path%3e%3cpath d='M1440 1068.711C1570.607 1066.49 1703.255 1211.001 1816.2069999999999 1145.3890000000001 1927.722 1080.612 1892.941 907.346 1930.2939999999999 783.91 1961.779 679.864 2010.934 585.262 2018.519 476.822 2027.673 345.954 2073 184.399 1978.6 93.30099999999999 1882.329 0.3970000000000482 1718.7 82.351 1586.7640000000001 60.16699999999997 1475.917 41.528999999999996 1378.01-48.668000000000006 1267.875-26.202999999999975 1155.531-3.2870000000000346 1082.326 98.77499999999998 1001.043 179.64100000000002 913.33 266.905 785.146 341.063 774.788 464.35699999999997 764.411 587.88 903.822 668.724 950.3009999999999 783.638 999.948 906.384 941.049 1091.714 1055.478 1158.328 1171.57 1225.9099999999999 1305.689 1070.995 1440 1068.711' fill='%23d4dbe6'%3e%3c/path%3e%3c/g%3e%3cdefs%3e%3cmask id='SvgjsMask1000'%3e%3crect width='1440' height='560' fill='white'%3e%3c/rect%3e%3c/mask%3e%3c/defs%3e%3c/svg%3e");
+  }
+
+  .app-navigation {
+    @apply mb-8 rounded-2xl p-2 backdrop-blur-sm shadow-xl bg-slate-800/50 border border-slate-700/50;
+  }
+
+  .light-mode .app-navigation {
+    @apply bg-white/80 border border-slate-200/50;
+  }
+
+  .theme-button {
+    @apply p-3 rounded-xl backdrop-blur-sm transition-colors bg-slate-800/50 border border-slate-700/50 text-slate-400 hover:text-white;
+  }
+
+  .light-mode .theme-button {
+    @apply bg-white/80 border border-slate-200/50 text-slate-600 hover:text-slate-900;
+  }
+
+  .app-footer {
+    @apply mt-16 py-8 border-t text-center text-sm border-slate-700/50 text-slate-300;
+  }
+
+  .light-mode .app-footer {
+    @apply border-slate-200 text-slate-600;
+  }
+
+  .content-panel {
+    @apply rounded-2xl p-4 sm:p-6 md:p-8 shadow-xl bg-slate-800/50 backdrop-blur-sm border border-slate-700/50;
+  }
+
+  .light-mode .content-panel {
+    @apply bg-white/80 backdrop-blur-sm border border-slate-200/50;
+  }
+
+  .field-label {
+    @apply block text-sm font-medium mb-2 text-slate-300;
+  }
+
+  .light-mode .field-label {
+    @apply text-slate-700;
+  }
+
+  .form-field {
+    @apply w-full border px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-slate-900/50 border-slate-600 text-white placeholder-slate-500;
+  }
+
+  .light-mode .form-field {
+    @apply bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400;
+  }
+
+  .feedback-message {
+    @apply resize-none;
+  }
+
+  .result-card {
+    @apply rounded-xl p-4 sm:p-6 shadow-lg bg-slate-900/50 border border-slate-700;
+  }
+
+  .light-mode .result-card {
+    @apply bg-white border border-slate-200;
+  }
+
+  .result-highlight {
+    @apply bg-blue-700 rounded-2xl p-4 sm:p-8 shadow-2xl;
+  }
+
+  .calculator-option {
+    @apply p-4 rounded-xl bg-slate-900/50 border border-slate-700;
+  }
+
+  .light-mode .calculator-option {
+    @apply bg-slate-50 border border-slate-200;
+  }
+
+  .mode-switch {
+    @apply mt-4 md:mt-0 inline-flex p-1 rounded-xl bg-slate-900/50;
+  }
+
+  .light-mode .mode-switch {
+    @apply bg-slate-100;
+  }
+
+  .feedback-success {
+    @apply p-6 rounded-xl text-center bg-emerald-500/10 border border-emerald-500/30;
+  }
+
+  .light-mode .feedback-success {
+    @apply bg-emerald-50 border border-emerald-200;
+  }
+
+  .feedback-submit {
+    @apply flex w-full items-center justify-center gap-2 px-6 py-4 disabled:cursor-wait disabled:opacity-70;
+  }
+
+  .loading-icon {
+    @apply size-5 motion-safe:animate-spin;
+  }
+
+  .guide-note {
+    @apply p-4 rounded-xl bg-slate-900/50;
+  }
+
+  .light-mode .guide-note {
+    @apply bg-slate-50;
+  }
+
+  .section-title {
+    @apply text-2xl font-bold mb-6 text-blue-300;
+  }
+
+  .light-mode .section-title {
+    @apply text-blue-700;
+  }
+
+  .navigation-button {
+    @apply flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-xs font-medium transition-colors sm:flex-row sm:gap-2 sm:px-4 sm:text-sm text-slate-400 hover:text-white hover:bg-slate-700/50;
+  }
+
+  .light-mode .navigation-button {
+    @apply text-slate-600 hover:text-slate-900 hover:bg-slate-100;
+  }
+
+  .mode-button {
+    @apply px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-400 hover:text-white;
+  }
+
+  .light-mode .mode-button {
+    @apply text-slate-600 hover:text-slate-900;
+  }
+
+  .text-main {
+    @apply text-white;
+  }
+
+  .light-mode .text-main {
+    @apply text-slate-900;
+  }
+
+  .text-secondary {
+    @apply text-slate-300;
+  }
+
+  .light-mode .text-secondary {
+    @apply text-slate-600;
+  }
+
+  .text-accent {
+    @apply text-blue-300;
+  }
+
+  .light-mode .text-accent {
+    @apply text-blue-700;
+  }
+
+  .text-label {
+    @apply text-slate-300;
+  }
+
+  .light-mode .text-label {
+    @apply text-slate-700;
+  }
+
+  .text-accent-value {
+    @apply text-blue-400;
+  }
+
+  .light-mode .text-accent-value {
+    @apply text-blue-600;
+  }
+
+  .text-total {
+    @apply text-emerald-400;
+  }
+
+  .light-mode .text-total {
+    @apply text-emerald-600;
+  }
+
+  .text-deduction {
+    @apply text-red-400;
+  }
+
+  .light-mode .text-deduction {
+    @apply text-red-600;
+  }
+
+  .text-tax {
+    @apply text-amber-400;
+  }
+
+  .light-mode .text-tax {
+    @apply text-amber-600;
+  }
+
+  .text-reduction {
+    @apply text-green-400;
+  }
+
+  .light-mode .text-reduction {
+    @apply text-green-600;
+  }
+
+  .table-divider {
+    @apply border-slate-700;
+  }
+
+  .light-mode .table-divider {
+    @apply border-slate-200;
+  }
+
+  .table-row-divider {
+    @apply border-slate-800;
+  }
+
+  .light-mode .table-row-divider {
+    @apply border-slate-100;
+  }
+
+  .table-row-hover {
+    @apply hover:bg-slate-800/50;
+  }
+
+  .light-mode .table-row-hover {
+    @apply hover:bg-slate-50;
+  }
+
+  .text-success {
+    @apply text-emerald-300;
+  }
+
+  .light-mode .text-success {
+    @apply text-emerald-700;
+  }
+
+  .text-error {
+    @apply text-red-300;
+  }
+
+  .light-mode .text-error {
+    @apply text-red-700;
+  }
+
+  .guide-callout {
+    @apply bg-blue-500/10 border border-blue-500/30;
+  }
+
+  .light-mode .guide-callout {
+    @apply bg-blue-50 border border-blue-200;
+  }
+
+  .table-surface {
+    @apply bg-slate-900/50;
+  }
+
+  .light-mode .table-surface {
+    @apply bg-slate-50;
+  }
+
+  .table-heading {
+    @apply bg-slate-800;
+  }
+
+  .light-mode .table-heading {
+    @apply bg-slate-200;
+  }
+
+  .option-switch {
+    @apply h-6 w-11 rounded-full bg-slate-600;
+  }
+
+  .option-switch::after {
+    @apply absolute top-0.5 left-0.5 size-5 rounded-full bg-white transition-transform;
+    content: "";
+  }
+
+  input:checked + .option-switch {
+    @apply bg-blue-600;
+  }
+
+  input:checked + .option-switch::after {
+    @apply translate-x-full;
+  }
+
+  input:focus-visible + .option-switch {
+    @apply ring-2 ring-blue-500;
+  }
+
+  .app-shell .navigation-button[aria-pressed="true"],
+  .app-shell .mode-button[aria-pressed="true"] {
+    @apply bg-blue-700 text-white hover:bg-blue-700 hover:text-white;
+  }
+
+  .navigation-button[aria-pressed="true"] {
+    @apply shadow-lg;
+  }
+
+  .mode-button[aria-pressed="true"] {
+    @apply shadow-md;
+  }
+}
