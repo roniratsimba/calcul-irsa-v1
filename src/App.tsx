@@ -5,6 +5,8 @@ import CalculatorPanel from './sections/CalculatorPanel';
 import GuidePanel from './sections/GuidePanel';
 import FeedbackPanel from './sections/FeedbackPanel';
 
+const FISCAL_NOTE = 'Conforme à la Loi de Finances 2026';
+
 type TabType = 'calculator' | 'guide' | 'feedback';
 
 export default function App() {
@@ -20,7 +22,10 @@ export default function App() {
             Calculateur IRSA Madagascar
           </h1>
           <p className="text-sm md:text-base text-secondary">
-            Conforme à la Loi de Finances 2026
+            <span className="irsa-shimmer-text">
+              {FISCAL_NOTE}
+              <span aria-hidden="true" className="irsa-shimmer-sweep">{FISCAL_NOTE}</span>
+            </span>
           </p>
           {/* Theme Toggle */}
           <div className="absolute top-0 right-0">

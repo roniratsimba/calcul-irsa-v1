@@ -160,12 +160,72 @@ button:focus-visible {
   box-shadow: 0 0 15px rgba(124, 58, 237, 0.25);
 }
 
-.irsa-result-pop { animation: irsa-result-pop 380ms cubic-bezier(.2,.75,.25,1) both; }
+.irsa-result-pop {
+  animation: irsa-result-pop 430ms cubic-bezier(.2,.75,.25,1) both;
+  transform-origin: center;
+}
 @keyframes irsa-result-pop {
-  0% { opacity: .65; transform: translateY(.25rem) scale(.97); }
-  62% { opacity: 1; transform: translateY(0) scale(1.025); }
+  0% { opacity: .4; transform: translateY(.35rem) scale(.94); }
+  62% { opacity: 1; transform: translateY(0) scale(1.04); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
+
+.irsa-state-swap { display: inline-block; }
+.irsa-state-swap-active { animation: irsa-state-swap 250ms ease-out both; }
+@keyframes irsa-state-swap {
+  from { opacity: .45; transform: translateY(.2rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.irsa-success-check {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin: 0 auto .75rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 13%, transparent);
+  animation: irsa-success-check 520ms cubic-bezier(.18,.72,.26,1) both;
+}
+.irsa-success-check svg path {
+  stroke-dasharray: 1;
+  animation: irsa-success-stroke 300ms 90ms ease-out both;
+}
+@keyframes irsa-success-check {
+  0% { opacity: 0; transform: scale(.7); filter: blur(14px); }
+  58% { opacity: 1; transform: scale(1.09); filter: blur(1.5px); }
+  100% { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+@keyframes irsa-success-stroke {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* The original text is always visible; the soft highlight is decorative. */
+.irsa-shimmer-text { position: relative; display: inline-block; }
+.irsa-shimmer-sweep { display: none; }
+@supports (mask-image: linear-gradient(transparent, black)) {
+  .irsa-shimmer-sweep {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: #E2EEFF;
+    opacity: 0;
+    mask-image: linear-gradient(105deg, transparent 23%, rgba(0,0,0,.15) 37%, black 50%, rgba(0,0,0,.15) 63%, transparent 77%);
+    mask-size: 310% 100%;
+    mask-repeat: no-repeat;
+    animation: irsa-shimmer 1000ms 320ms ease-in-out both;
+  }
+  .light-mode .irsa-shimmer-sweep { color: #1D4ED8; }
+}
+@keyframes irsa-shimmer {
+  0% { opacity: 0; mask-position: 100% 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; mask-position: 0% 0; }
+}
+
 /* The alert moves briefly without shifting the form or the results. */
 .irsa-form-error {
   display: flex;
@@ -189,5 +249,7 @@ button:focus-visible {
   78% { transform: translateX(-.1rem); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .irsa-result-pop, .irsa-form-error { animation: none; }
+  .irsa-result-pop, .irsa-form-error, .irsa-state-swap-active, .irsa-success-check,
+  .irsa-success-check svg path, .irsa-shimmer-sweep { animation: none; }
+  .irsa-shimmer-sweep { display: none; }
 }

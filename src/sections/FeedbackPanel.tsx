@@ -125,8 +125,12 @@ export default function FeedbackPanel({ active }: { active: boolean }) {
 
       {status === 'success' ? (
         <div className="feedback-success">
-          <div aria-hidden="true" className="text-emerald-500 text-4xl mb-3">✓</div>
-          <h3 className="text-lg font-semibold mb-2 text-success">Message envoyé !</h3>
+          <div aria-hidden="true" className="irsa-success-check text-success">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+              <path d="m5 12 4 4L19 6" pathLength="1" />
+            </svg>
+          </div>
+          <h3 className="irsa-state-swap-active text-lg font-semibold mb-2 text-success">Message envoyé !</h3>
           <p className="text-sm text-secondary">Merci pour votre avis.</p>
           <button type="button" onClick={() => setStatus('idle')} className="primary-action mt-4 px-4 py-3">
             Écrire un autre message
@@ -177,7 +181,9 @@ export default function FeedbackPanel({ active }: { active: boolean }) {
             )}
             <button type="submit" className="primary-action feedback-submit">
               {isSending && <LoaderCircle aria-hidden="true" className="loading-icon" />}
-              {isSending ? 'Envoi en cours…' : 'Envoyer le message'}
+              <span key={isSending ? 'pending' : 'idle'} className="irsa-state-swap irsa-state-swap-active">
+                {isSending ? 'Envoi en cours…' : 'Envoyer le message'}
+              </span>
             </button>
           </fieldset>
         </form>
