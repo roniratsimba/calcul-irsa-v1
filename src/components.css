@@ -1,12 +1,24 @@
 @layer components {
   .app-shell {
     @apply min-h-screen text-white transition-colors duration-300;
-    background: #0F172A;
+    --header-halo-blue: rgb(90 121 242 / .24);
+    --header-halo-violet: rgb(122 87 201 / .15);
+    background-color: #0F172A;
+    /* Keep the glow above the form, with no moving layer or external asset. */
+    background-image:
+      radial-gradient(ellipse min(34rem, 83vw) 13rem at 48% -1.25rem,
+        var(--header-halo-blue), transparent 87%),
+      radial-gradient(ellipse min(26rem, 62vw) 12rem at 70% -2rem,
+        var(--header-halo-violet), transparent 86%);
+    background-size: 100% 15rem;
+    background-repeat: no-repeat;
   }
 
   .app-shell.light-mode {
     @apply text-slate-900;
-    background: #F5F7FA;
+    --header-halo-blue: rgb(80 116 226 / .13);
+    --header-halo-violet: rgb(130 101 198 / .09);
+    background-color: #F5F7FA;
   }
 
   .app-navigation {
