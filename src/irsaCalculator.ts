@@ -1,7 +1,7 @@
 // Barème officiel IRSA Madagascar - Loi de Finances 2026
 export const BAREME_IRSA_MADAGASCAR = {
   tranches: [
-    { min: 0, max: 350000, taux: 0.00, label: 'Exonéré' },
+    { min: 0, max: 350000, taux: 0.00, label: '0%' },
     { min: 350001, max: 400000, taux: 0.05, label: '5%' },
     { min: 400001, max: 500000, taux: 0.10, label: '10%' },
     { min: 500001, max: 600000, taux: 0.15, label: '15%' },
@@ -10,7 +10,7 @@ export const BAREME_IRSA_MADAGASCAR = {
   ],
   minimumPerception: 3000, // 3 000 Ar minimum (Loi 2026)
   reductionCharge: 2000, // 2 000 Ar par enfant à charge
-  seuilExoneration: 350000, // Seuil d'exonération complète
+  seuilReductionCharge: 350000, // Art. 01.03.19 : revenu imposable strictement supérieur
   plafondCotisations: 2400000 // Plafond pour les cotisations (2 400 000 Ar)
 };
 
@@ -21,6 +21,7 @@ export interface IRSAResultat {
   baseImposable: number;
   irsaBrut: number;
   reductionEnfants: number;
+  ajustementMinimum: number;
   irsaNet: number;
   salaireNet: number;
   detailTranches: Array<{
@@ -79,7 +80,8 @@ export function calculerIRSA(
 
   for (const tranche of BAREME_IRSA_MADAGASCAR.tranches) {
     // Calculer la portion du revenu qui tombe dans cette tranche
-    const trancheMin = tranche.min;
+    // La borne affichée est inclusive : la tranche à 5 % commence au premier ariary au-delà de 350 000.
+    const trancheMin = Math.max(0, tranche.min - 1);
     const trancheMax = tranche.max === Infinity ? baseImposable : tranche.max;
     
     // Si le revenu est inférieur au minimum de la tranche, passer à la suivante
@@ -111,20 +113,18 @@ export function calculerIRSA(
     });
   }
 
-  // Réduction pour charges de famille
-  const reductionEnfants = nombreEnfants * BAREME_IRSA_MADAGASCAR.reductionCharge;
-  let irsaNet = irsaBrut - reductionEnfants;
-
-  // Application du minimum de perception selon la Loi 2026
-  // Si le salaire imposable est strictement inférieur ou égal au seuil d'exonération (350 000 Ar), l'impôt est de 0 Ar
-  if (baseImposable <= BAREME_IRSA_MADAGASCAR.seuilExoneration) {
-    irsaNet = 0;
-  } else {
-    // Sinon, l'impôt calculé ne peut jamais être inférieur à 3 000 Ar
-    if (irsaNet < BAREME_IRSA_MADAGASCAR.minimumPerception) {
-      irsaNet = BAREME_IRSA_MADAGASCAR.minimumPerception;
-    }   
-  }
+  // Régime ordinaire : le taux de 0 % sur une tranche n'est pas une exonération.
+  // Sans base taxable avant arrondi, il n'y a pas de retenue à simuler.
+  const reductionTheorique = baseImposable > BAREME_IRSA_MADAGASCAR.seuilReductionCharge
+    ? nombreEnfants * BAREME_IRSA_MADAGASCAR.reductionCharge
+    : 0;
+  const reductionEnfants = Math.min(reductionTheorique,
+    Math.max(0, irsaBrut - BAREME_IRSA_MADAGASCAR.minimumPerception));
+  const irsaApresReduction = irsaBrut - reductionEnfants;
+  const irsaNet = baseImposableBruteCalc > 0
+    ? Math.max(BAREME_IRSA_MADAGASCAR.minimumPerception, irsaApresReduction)
+    : 0;
+  const ajustementMinimum = irsaNet - irsaApresReduction;
 
   // Salaire net
   const salaireNet = salaireBrut - cnaps - sanitaire - irsaNet;
@@ -136,6 +136,7 @@ export function calculerIRSA(
     baseImposable,
     irsaBrut,
     reductionEnfants,
+    ajustementMinimum,
     irsaNet,
     salaireNet,
     detailTranches
@@ -176,13 +177,11 @@ export function calculerDepuisNet(
     brut => brut > plafondBrut || calcul(brut).baseImposable >= palier * 100);
   const picNet = (palier: number) => calcul(borneBrut(palier + 1) - 1).salaireNet;
   const dernier = calcul(plafondBrut).baseImposable / 100;
-  const dernierExonere = Math.min(dernier, Math.floor(BAREME_IRSA_MADAGASCAR.seuilExoneration / 100));
+  if (salaireNetCible === 0) return calcul(0);
 
-  // Les maxima de net par centaine sont croissants dans chaque régime.
-  // Le passage au minimum de perception peut, lui, faire baisser le net.
-  const palier = picNet(dernierExonere) >= salaireNetCible
-    ? premierVrai(0, dernierExonere, n => picNet(n) >= salaireNetCible)
-    : premierVrai(dernierExonere + 1, dernier, n => picNet(n) >= salaireNetCible);
+  // Le net peut baisser à un arrondi, mais les maxima successifs
+  // progressent : l'impôt n'augmente jamais de plus de 25 Ar par palier de 100.
+  const palier = premierVrai(0, dernier, n => picNet(n) >= salaireNetCible);
   return calcul(premierVrai(borneBrut(palier), borneBrut(palier + 1) - 1,
     brut => calcul(brut).salaireNet >= salaireNetCible));
 }

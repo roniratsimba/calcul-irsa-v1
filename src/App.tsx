@@ -5,7 +5,7 @@ import CalculatorPanel from './sections/CalculatorPanel';
 import GuidePanel from './sections/GuidePanel';
 import FeedbackPanel from './sections/FeedbackPanel';
 
-const FISCAL_NOTE = 'Conforme à la Loi de Finances 2026';
+const FISCAL_NOTE = 'Simulation IRSA · Régime ordinaire 2026';
 
 type TabType = 'calculator' | 'guide' | 'feedback';
 
@@ -86,8 +86,7 @@ export default function App() {
           <div className="container mx-auto px-4">
             <p>© 2026 Roni Ratsimbazafy • Calculateur IRSA Madagascar v1.0</p>
             <p className="mt-2 text-xs">
-              Cet outil est fourni à titre indicatif. Les résultats sont conformes à la Loi de Finances 2026 
-              mais ne remplacent pas un calcul officiel par la DGI ou un expert-comptable.
+              Cette estimation couvre le régime ordinaire. Elle ne tient pas compte des revenus exonérés ni des régimes particuliers et ne remplace pas un calcul de paie.
             </p>
           </div>
         </footer>

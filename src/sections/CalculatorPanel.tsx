@@ -170,7 +170,7 @@ export default function CalculatorPanel({ active }: { active: boolean }) {
                 placeholder="Ex: 2"
               />
               {afficherErreurEnfants && <p id="irsa-enfants-error" className="mt-2 text-sm text-error">{erreurEnfants}</p>}
-              <p id="irsa-enfants-info" className="text-xs mt-1 text-secondary">Réduction de 2 000 Ar par enfant</p>
+              <p id="irsa-enfants-info" className="text-xs mt-1 text-secondary">Jusqu’à 2 000 Ar par enfant si la base imposable dépasse 350 000 Ar.</p>
             </div>
 
             <label className="calculator-option col-span-full flex cursor-pointer items-center justify-between gap-3 px-3 py-2">
@@ -283,9 +283,15 @@ export default function CalculatorPanel({ active }: { active: boolean }) {
                 <span className="font-semibold text-tax">{formatAr(resultat.irsaBrut)}</span>
               </div>
               <div className="result-row border-b border-border-subtle">
-                <span className="text-secondary">- Réduction enfants ({nombreEnfants} × 2 000 Ar)</span>
-                <span className="font-semibold text-reduction">-{formatAr(resultat.reductionEnfants)}</span>
+                <span className="text-secondary">Réduction enfants appliquée</span>
+                <span className="font-semibold text-reduction">{resultat.reductionEnfants > 0 ? '−' : ''}{formatAr(resultat.reductionEnfants)}</span>
               </div>
+              {resultat.ajustementMinimum > 0 && (
+                <div className="result-row border-b border-border-subtle">
+                  <span className="text-secondary">Majoration au minimum de perception</span>
+                  <span className="font-semibold text-tax">+{formatAr(resultat.ajustementMinimum)}</span>
+                </div>
+              )}
               <div className="result-row border-b border-border-subtle">
                 <span className="text-secondary">= IRSA Net</span>
                 <span className="font-semibold text-total">{formatAr(resultat.irsaNet)}</span>

@@ -9,8 +9,7 @@ export default function GuidePanel() {
           <h3 className="text-xl font-semibold mb-3 text-accent">Bienvenue !</h3>
           <p className="text-sm leading-relaxed text-secondary">
             Ce guide vous accompagne dans la compréhension et le calcul de l'IRSA (Impôt sur le Revenu des Salaires et Assimilés) à Madagascar. 
-            Conforme à la Loi de Finances 2026, il présente le nouveau barème progressif, les règles de calcul officielles, 
-            et les nouveautés de cette année. Utilisez le calculateur pour obtenir instantanément votre IRSA net à payer.
+            Le simulateur estime l’IRSA 2026 sur un salaire mensuel relevant du régime ordinaire. Il ne gère pas les rémunérations exonérées ni les régimes particuliers.
           </p>
         </div>
         {/* Barème fiscal */}
@@ -60,7 +59,7 @@ export default function GuidePanel() {
           <div className="space-y-4 text-secondary">
             <div className="guide-note">
               <h4 className="font-semibold mb-2 text-accent">1. Base Imposable</h4>
-              <p className="text-sm">La base imposable est calculée en déduisant du salaire brut les cotisations salariales obligatoires (CNaPS 1% et, si applicable, OSTIE 1%). Les cotisations sont plafonnées à 2 400 000 Ar de salaire brut.</p>
+              <p className="text-sm">La base imposable est calculée en déduisant du salaire brut les cotisations salariales obligatoires (CNaPS 1% et, si applicable, OSTIE 1%). Pour cette estimation, le simulateur utilise un plafond de 2 400 000 Ar.</p>
             </div>
             <div className="guide-note">
               <h4 className="font-semibold mb-2 text-accent">2. Arrondi Légal</h4>
@@ -72,15 +71,15 @@ export default function GuidePanel() {
             </div>
             <div className="guide-note">
               <h4 className="font-semibold mb-2 text-accent">4. Minimum de Perception</h4>
-              <p className="text-sm">L'impôt calculé ne peut jamais être inférieur à 3 000 Ar (relèvement de 2 000 Ar en 2026), sauf si le salaire imposable est strictement inférieur ou égal au seuil d'exonération de 350 000 Ar (auquel cas l'impôt est de 0 Ar).</p>
+              <p className="text-sm">Pour un salaire imposable au régime ordinaire, le minimum mensuel est de 3 000 Ar, même lorsque le calcul par tranches donne 0 Ar. Par exemple, pour une base imposable de 350 000 Ar, le barème donne 0 Ar, mais la retenue estimée est de 3 000 Ar.</p>
             </div>
             <div className="guide-note">
               <h4 className="font-semibold mb-2 text-accent">5. Réduction pour Charges de Famille</h4>
-              <p className="text-sm">Une réduction de 2 000 Ar par enfant à charge est appliquée sur l'impôt brut. Attention : même après réduction, l'IRSA net final ne peut pas descendre en dessous du minimum légal de 3 000 Ar. Cette réduction s'applique aux enfants à charge légalement reconnus (jusqu'à 21 ans ou étudiants jusqu'à 25 ans).</p>
+              <p className="text-sm">Pour une base imposable supérieure à 350 000 Ar, le simulateur applique jusqu’à 2 000 Ar par enfant à charge. La réduction ne peut pas ramener la retenue sous 3 000 Ar.</p>
             </div>
             <div className="guide-note">
               <h4 className="font-semibold mb-2 text-accent">6. Plafond des Cotisations</h4>
-              <p className="text-sm">Les cotisations CNaPS et OSTIE sont calculées sur la base du salaire brut plafonné à 2 400 000 Ar. Au-delà de ce montant, aucune cotisation supplémentaire n'est due. Ce plafond s'applique mensuellement.</p>
+              <p className="text-sm">Le simulateur retient le même plafond mensuel de 2 400 000 Ar pour la CNaPS et l’OSTIE. Vérifiez les paramètres de votre régime avant d’utiliser le résultat pour la paie.</p>
             </div>
           </div>
         </div>
@@ -96,15 +95,7 @@ export default function GuidePanel() {
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-blue-400 mt-1">•</span>
-                <span>Relèvement du minimum de perception de 2 000 Ar à 3 000 Ar pour adapter le seuil minimum à l'inflation.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-blue-400 mt-1">•</span>
-                <span>Maintien de la réduction pour charges de famille à 2 000 Ar par enfant, soutenant ainsi les familles.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-blue-400 mt-1">•</span>
-                <span>Confirmation du plafond de cotisations à 2 400 000 Ar pour les régimes de sécurité sociale.</span>
+                <a className="text-accent underline underline-offset-2" href="https://www.mef.gov.mg/assets/vendor/ckeditor/plugins/kcfinder/upload/files/2026/janv/LOI_n%C2%B0_2025-021_VF_LFI__2026.pdf#page=43">Consulter le barème dans la Loi de finances 2026</a>
               </li>
             </ul>
           </div>
@@ -149,8 +140,8 @@ export default function GuidePanel() {
               <p className="text-sm">L'IRSA (Impôt sur le Revenu Salarial et Assimilés) est un impôt progressif prélevé à la source sur les salaires et revenus assimilés à Madagascar. Il est calculé mensuellement par l'employeur.</p>
             </div>
             <div className="guide-note">
-              <h4 className="font-semibold mb-2 text-accent">Qui est exonéré d'IRSA ?</h4>
-              <p className="text-sm">Les salariés dont la base imposable mensuelle est inférieure ou égale à 350 000 Ar sont exonérés d'IRSA et ne paient aucun impôt sur le revenu.</p>
+              <h4 className="font-semibold mb-2 text-accent">Une tranche à 0 % signifie-t-elle qu’il n’y a rien à payer ?</h4>
+              <p className="text-sm">Non. Le taux à 0 % concerne le calcul par tranches. Pour un revenu imposable au régime ordinaire, le minimum de perception s’applique séparément. Les exonérations prévues par la loi ne sont pas traitées dans ce simulateur.</p>
             </div>
             <div className="guide-note">
               <h4 className="font-semibold mb-2 text-accent">Comment déclarer ses enfants à charge ?</h4>

@@ -1,6 +1,6 @@
 # Calculateur IRSA Madagascar 2026
 
-Application web locale pour le calcul de l'Impôt sur le Revenu Salarial et Assimilés (IRSA) à Madagascar, conforme à la Loi de Finances 2026.
+Application web locale pour le calcul de l'Impôt sur le Revenu Salarial et Assimilés (IRSA) à Madagascar (estimation du régime ordinaire, année 2026).
 
 ## 📋 Description
 
@@ -9,7 +9,7 @@ Le Calculateur IRSA Madagascar est une application 100% locale qui permet de cal
 
 ## 📊 Barème Fiscal 2026
 
-L'IRSA est calculé selon un barème progressif par tranches
+L’IRSA est calculé par tranches selon la [Loi de finances 2026](https://www.mef.gov.mg/assets/vendor/ckeditor/plugins/kcfinder/upload/files/2026/janv/LOI_n%C2%B0_2025-021_VF_LFI__2026.pdf#page=43). Le [minimum de perception de 3 000 Ar](https://cnlegis.gov.mg/uploads/L2021-027%28LFI%29-VF.pdf#page=22) s’applique séparément, même si le calcul par tranches donne zéro. Le simulateur ne traite pas les rémunérations exonérées, les régimes particuliers ni tous les paramètres de paie.
 
 ## Installation et lancement 
 
@@ -72,4 +72,4 @@ Ce projet est mis à disposition pour usage personnel et éducatif.
 
 ---
 
-*Conforme à la Loi de Finances 2026 de Madagascar*
+*Simulation indicative pour le régime ordinaire 2026.*
