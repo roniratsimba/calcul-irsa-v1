@@ -16,9 +16,13 @@
 
   .app-shell.light-mode {
     @apply text-slate-900;
-    --header-halo-blue: rgb(80 116 226 / .13);
-    --header-halo-violet: rgb(130 101 198 / .09);
-    background-color: #F5F7FA;
+    --porcelain-panel: #FCFDFF;
+    --porcelain-line: #C7D9F2;
+    --porcelain-control: #EDF4FF;
+    --porcelain-shadow: 0 10px 28px rgb(15 23 42 / .065);
+    --header-halo-blue: rgb(72 119 235 / .23);
+    --header-halo-violet: rgb(125 152 229 / .12);
+    background-color: #EAF1FC;
   }
 
   .app-navigation {
@@ -26,7 +30,9 @@
   }
 
   .light-mode .app-navigation {
-    @apply bg-white/80 border border-slate-200/50;
+    background-color: var(--porcelain-panel);
+    border-color: var(--porcelain-line);
+    box-shadow: var(--porcelain-shadow);
   }
 
   .theme-button {
@@ -34,7 +40,10 @@
   }
 
   .light-mode .theme-button {
-    @apply bg-white/80 border border-slate-200/50 text-slate-600 hover:text-slate-900;
+    @apply text-slate-600 hover:text-slate-900;
+    background-color: var(--porcelain-panel);
+    border-color: var(--porcelain-line);
+    box-shadow: var(--porcelain-shadow);
   }
 
   .app-footer {
@@ -50,7 +59,9 @@
   }
 
   .light-mode .content-panel {
-    @apply bg-white/80 backdrop-blur-sm border border-slate-200/50;
+    background-color: var(--porcelain-panel);
+    border-color: var(--porcelain-line);
+    box-shadow: var(--porcelain-shadow);
   }
 
   .field-label {
@@ -66,7 +77,9 @@
   }
 
   .light-mode .form-field {
-    @apply bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400;
+    @apply text-slate-900 placeholder-slate-500;
+    background-color: #F5F8FF;
+    border-color: #788EAE;
   }
 
   .feedback-message {
@@ -78,11 +91,23 @@
   }
 
   .light-mode .result-card {
-    @apply bg-white border border-slate-200;
+    background-color: var(--porcelain-panel);
+    border-color: var(--porcelain-line);
+    box-shadow: none;
+  }
+
+  .light-mode .result-card .text-secondary {
+    color: #335A92;
   }
 
   .result-highlight {
     @apply bg-blue-700 rounded-2xl p-4 sm:p-8 shadow-2xl;
+  }
+
+  .light-mode .result-highlight {
+    --color-blue-100: #DFEAFF;
+    background-color: #20459B;
+    box-shadow: none;
   }
 
   .calculator-option {
@@ -90,7 +115,8 @@
   }
 
   .light-mode .calculator-option {
-    @apply bg-slate-50 border border-slate-200;
+    background-color: var(--porcelain-control);
+    border-color: var(--porcelain-line);
   }
 
   .mode-switch {
@@ -98,7 +124,7 @@
   }
 
   .light-mode .mode-switch {
-    @apply bg-slate-100;
+    background-color: var(--porcelain-control);
   }
 
   .feedback-success {
