@@ -6,7 +6,24 @@
     <title>Calculateur IRSA Madagascar</title>
   </head>
   <body>
-    <div id="root"></div>
+    <style>
+      .boot-screen { display:grid; place-content:center; justify-items:center; gap:.8rem; min-height:100vh; color:#e2e8f0; background:#0f172a; font:1rem system-ui; }
+      .boot-bars { display:flex; align-items:end; gap:.3rem; height:2rem; }
+      .boot-bars i { display:block; width:.4rem; height:100%; border-radius:.3rem; background:#60a5fa; transform-origin:bottom; animation:irsa-boot .9s ease-in-out 6 alternate both; }
+      .boot-bars i:nth-child(2) { animation-delay:.14s; }
+      .boot-bars i:nth-child(3) { animation-delay:.28s; }
+      @keyframes irsa-boot { from { transform:scaleY(.35); } to { transform:scaleY(.9); } }
+      @media(prefers-reduced-motion:reduce) { .boot-bars i { animation:none; } }
+      #root:has(.boot-screen) { margin:-8px; }
+    </style>
+    <div id="root">
+      <div class="boot-screen" role="status">
+        <div class="boot-bars" aria-hidden="true"><i></i><i></i><i></i></div>
+        <strong>Calculateur IRSA Madagascar</strong>
+        <span>Chargement de l’application…</span>
+        <noscript>Active JavaScript, puis recharge la page.</noscript>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

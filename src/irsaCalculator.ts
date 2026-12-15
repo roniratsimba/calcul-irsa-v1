@@ -155,35 +155,34 @@ export function calculerDepuisNet(
   avecSanitaire: boolean,
   nombreEnfants: number = 0
 ): IRSAResultat {
-  // Recherche par dichotomie pour trouver le salaire brut
-  let min = salaireNetCible;
-  let max = salaireNetCible * 2; // Le brut ne peut pas être plus du double du net
-  let iterations = 0;
-  const maxIterations = 100;
-  const tolerance = 100; // Tolérance de 100 Ar
+  if (!Number.isFinite(salaireNetCible) || salaireNetCible < 0 || salaireNetCible > Number.MAX_SAFE_INTEGER / 4) {
+    throw new RangeError('Le salaire net doit être un montant valide et positif ou nul.');
+  }
 
-  let resultat: IRSAResultat | null = null;
-
-  while (iterations < maxIterations && max - min > tolerance) {
-    const milieu = (min + max) / 2;
-    const cotisations = calculerCotisations(milieu, avecSanitaire);
-    const calc = calculerIRSA(milieu, cotisations.cnaps, cotisations.sanitaire, nombreEnfants);
-
-    if (calc.salaireNet < salaireNetCible) {
-      min = milieu;
-    } else {
-      max = milieu;
-      resultat = calc;
+  const plafondBrut = 2 * Math.ceil(salaireNetCible) + 10_000;
+  const calcul = (brut: number) => {
+    const { cnaps, sanitaire } = calculerCotisations(brut, avecSanitaire);
+    return calculerIRSA(brut, cnaps, sanitaire, nombreEnfants);
+  };
+  const premierVrai = (min: number, max: number, condition: (v: number) => boolean) => {
+    while (min < max) {
+      const milieu = min + Math.floor((max - min) / 2);
+      if (condition(milieu)) max = milieu;
+      else min = milieu + 1;
     }
+    return min;
+  };
+  const borneBrut = (palier: number) => premierVrai(0, plafondBrut + 1,
+    brut => brut > plafondBrut || calcul(brut).baseImposable >= palier * 100);
+  const picNet = (palier: number) => calcul(borneBrut(palier + 1) - 1).salaireNet;
+  const dernier = calcul(plafondBrut).baseImposable / 100;
+  const dernierExonere = Math.min(dernier, Math.floor(BAREME_IRSA_MADAGASCAR.seuilExoneration / 100));
 
-    iterations++;
-  }
-
-  // Si on n'a pas trouvé de résultat, retourner une estimation
-  if (!resultat) {
-    const cotisations = calculerCotisations(max, avecSanitaire);
-    resultat = calculerIRSA(max, cotisations.cnaps, cotisations.sanitaire, nombreEnfants);
-  }
-
-  return resultat;
+  // Les maxima de net par centaine sont croissants dans chaque régime.
+  // Le passage au minimum de perception peut, lui, faire baisser le net.
+  const palier = picNet(dernierExonere) >= salaireNetCible
+    ? premierVrai(0, dernierExonere, n => picNet(n) >= salaireNetCible)
+    : premierVrai(dernierExonere + 1, dernier, n => picNet(n) >= salaireNetCible);
+  return calcul(premierVrai(borneBrut(palier), borneBrut(palier + 1) - 1,
+    brut => calcul(brut).salaireNet >= salaireNetCible));
 }

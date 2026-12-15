@@ -165,3 +165,13 @@ button:focus-visible {
 .light-mode .active-tranche {
   box-shadow: 0 0 15px rgba(124, 58, 237, 0.25);
 }
+
+.irsa-result-pop { animation: irsa-result-pop 380ms cubic-bezier(.2,.75,.25,1) both; }
+@keyframes irsa-result-pop {
+  0% { opacity: .65; transform: translateY(.25rem) scale(.97); }
+  62% { opacity: 1; transform: translateY(0) scale(1.025); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .irsa-result-pop { animation: none; }
+}

@@ -12,25 +12,34 @@ export default function CalculatorPanel({ active }: { active: boolean }) {
   const [nombreEnfants, setNombreEnfants] = useState<string>('0');
   const [resultat, setResultat] = useState<IRSAResultat | null>(null);
 
+  const [erreur, setErreur] = useState('');
+  const [calculId, setCalculId] = useState(0);
+
   const handleModeChange = (mode: CalcModeType) => {
     setCalcMode(mode);
+    setErreur('');
     setResultat(null);
     track('Changement_Mode_Calcul', { mode });
   };
 
   const handleCalcul = () => {
-    const brutValue = parseFloat(salaireBrut) || 0;
-    const netValue = parseFloat(salaireNet) || 0;
-    const enfantsValue = parseInt(nombreEnfants) || 0;
-    
-    if (calcMode === 'brutToNet') {
-      const cotisations = calculerCotisations(brutValue, avecSanitaire);
-      const result = calculerIRSA(brutValue, cotisations.cnaps, cotisations.sanitaire, enfantsValue);
-      setResultat(result);
-    } else {
-      const result = calculerDepuisNet(netValue, avecSanitaire, enfantsValue);
-      setResultat(result);
+    const montant = calcMode === 'brutToNet' ? salaireBrut : salaireNet;
+    const valeur = Number(montant);
+    const enfantsValue = Number(nombreEnfants);
+    if (!montant.trim() || !Number.isFinite(valeur) || valeur < 0 || valeur > Number.MAX_SAFE_INTEGER / 4 ||
+        !Number.isSafeInteger(enfantsValue) || enfantsValue < 0) {
+      setResultat(null);
+      setErreur('Saisis un salaire positif ou nul et un nombre entier d’enfants positif ou nul.');
+      return;
     }
+    setErreur('');
+    if (calcMode === 'brutToNet') {
+      const { cnaps, sanitaire } = calculerCotisations(valeur, avecSanitaire);
+      setResultat(calculerIRSA(valeur, cnaps, sanitaire, enfantsValue));
+    } else {
+      setResultat(calculerDepuisNet(valeur, avecSanitaire, enfantsValue));
+    }
+    setCalculId(id => id + 1);
 
     track('Calcul_IRSA', {
       mode: calcMode,
@@ -38,6 +47,18 @@ export default function CalculatorPanel({ active }: { active: boolean }) {
       avec_enfants: enfantsValue > 0,
     });
   };
+
+  const modifierSaisie = (modifier: () => void) => {
+    modifier();
+    setResultat(null);
+    setErreur('');
+  };
+  const brutSaisi = Number(salaireBrut);
+  const cotisationsAffichees = calcMode === 'netToBrut'
+    ? resultat
+    : salaireBrut.trim() && Number.isFinite(brutSaisi) && brutSaisi >= 0
+      ? calculerCotisations(brutSaisi, avecSanitaire)
+      : null;
 
   const formatAr = (num: number, round: boolean = false) => {
     const value = round ? Math.round(num) : num;
@@ -78,8 +99,10 @@ export default function CalculatorPanel({ active }: { active: boolean }) {
           </label>
           <input
             type="number"
+            min="0"
+            step="any"
             value={calcMode === 'brutToNet' ? salaireBrut : salaireNet}
-            onChange={(e) => calcMode === 'brutToNet' ? setSalaireBrut(e.target.value) : setSalaireNet(e.target.value)}
+            onChange={(e) => modifierSaisie(() => calcMode === 'brutToNet' ? setSalaireBrut(e.target.value) : setSalaireNet(e.target.value))}
             className="form-field"
             placeholder={calcMode === 'brutToNet' ? 'Ex: 500000' : 'Ex: 400000'}
           />
@@ -93,7 +116,7 @@ export default function CalculatorPanel({ active }: { active: boolean }) {
           <input
             type="number"
             value={nombreEnfants}
-            onChange={(e) => setNombreEnfants(e.target.value)}
+            onChange={(e) => modifierSaisie(() => setNombreEnfants(e.target.value))}
             min="0"
             className="form-field"
             placeholder="Ex: 2"
@@ -110,7 +133,7 @@ export default function CalculatorPanel({ active }: { active: boolean }) {
                 <p className="text-sm text-secondary">1% du salaire brut (obligatoire, plafonné à 2 400 000 Ar)</p>
               </div>
               <span className="font-bold text-accent-value">
-                {formatAr(calculerCotisations(calcMode === 'brutToNet' ? parseFloat(salaireBrut) || 0 : (parseFloat(salaireNet) || 0) * 1.2, true).cnaps)}
+                {cotisationsAffichees ? formatAr(cotisationsAffichees.cnaps, true) : 'Après calcul'}
               </span>
             </div>
           </div>
@@ -126,14 +149,14 @@ export default function CalculatorPanel({ active }: { active: boolean }) {
               </div>
               <div className="flex shrink-0 items-center justify-between gap-4">
                 <span className="font-bold text-accent-value">
-                  {avecSanitaire ? formatAr(calculerCotisations(calcMode === 'brutToNet' ? parseFloat(salaireBrut) || 0 : (parseFloat(salaireNet) || 0) * 1.2, true).sanitaire) : '0 Ar'}
+                  {!avecSanitaire ? '0 Ar' : cotisationsAffichees ? formatAr(cotisationsAffichees.sanitaire, true) : 'Après calcul'}
                 </span>
                 <label className="relative inline-flex items-center cursor-pointer">
                   <input
                     type="checkbox"
                     aria-label="Inclure la cotisation sanitaire OSTIE"
                     checked={avecSanitaire}
-                    onChange={(e) => setAvecSanitaire(e.target.checked)}
+                    onChange={(e) => modifierSaisie(() => setAvecSanitaire(e.target.checked))}
                     className="sr-only peer"
                   />
                   <span className="option-switch" aria-hidden="true" />
@@ -151,19 +174,21 @@ export default function CalculatorPanel({ active }: { active: boolean }) {
         {calcMode === 'brutToNet' ? 'Calculer l\'IRSA' : 'Calculer le salaire brut'}
       </button>
 
+      {erreur && <p role="alert" className="mt-3 text-error">{erreur}</p>}
+
       {/* Résultats */}
       {resultat && (
         <div className="mt-10 space-y-8">
           <h3 className="text-2xl font-bold text-accent">Résultat du calcul</h3>
 
           {/* Carte principale - Salaire Net */}
-          <div className="result-highlight">
+          <div className="result-highlight" role="status">
             <div className="text-center">
               <p className="text-blue-100 text-sm font-medium mb-2">
                 {calcMode === 'brutToNet' ? 'Salaire Net Final' : 'Salaire Brut Calculé'}
               </p>
-              <p className="text-3xl sm:text-4xl md:text-5xl font-bold text-white tabular-nums wrap-anywhere">{formatAr(calcMode === 'brutToNet' ? resultat.salaireNet : resultat.salaireBrut)}</p>
-              <p className="text-blue-100 text-xs mt-2">Après déductions et impôts</p>
+              <p key={calculId} className="irsa-result-pop text-3xl sm:text-4xl md:text-5xl font-bold text-white tabular-nums wrap-anywhere">{formatAr(calcMode === 'brutToNet' ? resultat.salaireNet : resultat.salaireBrut)}</p>
+              <p className="text-blue-100 text-xs mt-2">{calcMode === 'brutToNet' ? 'Après déductions et impôts' : 'Brut estimé pour atteindre le net souhaité'}</p>
             </div>
           </div>
 

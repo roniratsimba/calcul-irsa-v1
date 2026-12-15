@@ -27,6 +27,8 @@ L'IRSA est calculé selon un barème progressif par tranches
 
 3. Ouvrir votre navigateur sur `http://localhost:5173`
 
+Vérifications locales : `npm test`, `npm run lint` et `npm run build`. Les tests de calcul portent sur les règles codées, sans certifier leur conformité fiscale.
+
 ## 🛠️ Technologies utilisées
 
 - **React 19** : Framework JavaScript pour l'interface utilisateur
