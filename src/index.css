@@ -172,6 +172,28 @@ button:focus-visible {
   62% { opacity: 1; transform: translateY(0) scale(1.025); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
+/* The alert moves briefly without shifting the form or the results. */
+.irsa-form-error {
+  display: flex;
+  align-items: flex-start;
+  gap: .625rem;
+  margin-top: .75rem;
+  padding: .75rem;
+  border: 1px solid currentColor;
+  border-radius: .75rem;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  animation: irsa-error-nudge 280ms ease-out;
+}
+.form-field[aria-invalid="true"] {
+  outline: 1px solid #f87171;
+  outline-offset: 1px;
+}
+@keyframes irsa-error-nudge {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-.25rem); }
+  55% { transform: translateX(.2rem); }
+  78% { transform: translateX(-.1rem); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .irsa-result-pop { animation: none; }
+  .irsa-result-pop, .irsa-form-error { animation: none; }
 }

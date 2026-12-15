@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CircleAlert } from 'lucide-react';
 import { track } from '@vercel/analytics';
 import { calculerIRSA, calculerDepuisNet, calculerCotisations, type IRSAResultat } from '../irsaCalculator';
 
@@ -12,12 +13,13 @@ export default function CalculatorPanel({ active }: { active: boolean }) {
   const [nombreEnfants, setNombreEnfants] = useState<string>('0');
   const [resultat, setResultat] = useState<IRSAResultat | null>(null);
 
-  const [erreur, setErreur] = useState('');
+  const [erreur, setErreur] = useState<{ salaire: boolean; enfants: boolean } | null>(null);
+  const [erreurId, setErreurId] = useState(0);
   const [calculId, setCalculId] = useState(0);
 
   const handleModeChange = (mode: CalcModeType) => {
     setCalcMode(mode);
-    setErreur('');
+    setErreur(null);
     setResultat(null);
     track('Changement_Mode_Calcul', { mode });
   };
@@ -26,13 +28,16 @@ export default function CalculatorPanel({ active }: { active: boolean }) {
     const montant = calcMode === 'brutToNet' ? salaireBrut : salaireNet;
     const valeur = Number(montant);
     const enfantsValue = Number(nombreEnfants);
-    if (!montant.trim() || !Number.isFinite(valeur) || valeur < 0 || valeur > Number.MAX_SAFE_INTEGER / 4 ||
-        !Number.isSafeInteger(enfantsValue) || enfantsValue < 0) {
+    const salaireInvalide = !montant.trim() || !Number.isFinite(valeur) || valeur < 0 ||
+      valeur > Number.MAX_SAFE_INTEGER / 4;
+    const enfantsInvalides = !Number.isSafeInteger(enfantsValue) || enfantsValue < 0;
+    if (salaireInvalide || enfantsInvalides) {
       setResultat(null);
-      setErreur('Saisis un salaire positif ou nul et un nombre entier d’enfants positif ou nul.');
+      setErreur({ salaire: salaireInvalide, enfants: enfantsInvalides });
+      setErreurId(id => id + 1);
       return;
     }
-    setErreur('');
+    setErreur(null);
     if (calcMode === 'brutToNet') {
       const { cnaps, sanitaire } = calculerCotisations(valeur, avecSanitaire);
       setResultat(calculerIRSA(valeur, cnaps, sanitaire, enfantsValue));
@@ -51,7 +56,7 @@ export default function CalculatorPanel({ active }: { active: boolean }) {
   const modifierSaisie = (modifier: () => void) => {
     modifier();
     setResultat(null);
-    setErreur('');
+    setErreur(null);
   };
   const brutSaisi = Number(salaireBrut);
   const cotisationsAffichees = calcMode === 'netToBrut'
@@ -94,11 +99,14 @@ export default function CalculatorPanel({ active }: { active: boolean }) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         {/* Salaire Input (Brut or Net based on mode) */}
         <div>
-          <label className="field-label">
+          <label className="field-label" htmlFor="irsa-salaire">
             {calcMode === 'brutToNet' ? 'Salaire Brut (Ar)' : 'Salaire Net souhaité (Ar)'}
           </label>
           <input
+            id="irsa-salaire"
             type="number"
+            aria-invalid={erreur?.salaire || undefined}
+            aria-describedby={erreur?.salaire ? 'irsa-erreur' : undefined}
             min="0"
             step="any"
             value={calcMode === 'brutToNet' ? salaireBrut : salaireNet}
@@ -110,11 +118,14 @@ export default function CalculatorPanel({ active }: { active: boolean }) {
 
         {/* Nombre d'enfants */}
         <div>
-          <label className="field-label">
+          <label className="field-label" htmlFor="irsa-enfants">
             Nombre d'enfants à charge
           </label>
           <input
+            id="irsa-enfants"
             type="number"
+            aria-invalid={erreur?.enfants || undefined}
+            aria-describedby={erreur?.enfants ? 'irsa-erreur' : undefined}
             value={nombreEnfants}
             onChange={(e) => modifierSaisie(() => setNombreEnfants(e.target.value))}
             min="0"
@@ -174,7 +185,15 @@ export default function CalculatorPanel({ active }: { active: boolean }) {
         {calcMode === 'brutToNet' ? 'Calculer l\'IRSA' : 'Calculer le salaire brut'}
       </button>
 
-      {erreur && <p role="alert" className="mt-3 text-error">{erreur}</p>}
+      {erreur && (
+        <div key={erreurId} id="irsa-erreur" role="alert" className="irsa-form-error text-error">
+          <CircleAlert aria-hidden="true" size={20} className="shrink-0" />
+          <div>
+            {erreur.salaire && <p>Saisis un salaire valide, positif ou nul.</p>}
+            {erreur.enfants && <p>Saisis un nombre entier d’enfants, positif ou nul.</p>}
+          </div>
+        </div>
+      )}
 
       {/* Résultats */}
       {resultat && (
