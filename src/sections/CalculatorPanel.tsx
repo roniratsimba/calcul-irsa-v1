@@ -225,8 +225,8 @@ export default function CalculatorPanel({ active }: { active: boolean }) {
         {echecCalcul && (erreurSalaire || erreurEnfants) && (
           <div key={erreurId} role="alert" className="irsa-form-error text-error">
             <CircleAlert aria-hidden="true" size={20} className="shrink-0" />
-            <p>{erreurSalaire && erreurEnfants ? 'Vérifie le salaire et le nombre d’enfants pour lancer le calcul.' :
-              erreurSalaire ? 'Vérifie le salaire pour lancer le calcul.' : 'Vérifie le nombre d’enfants pour lancer le calcul.'}</p>
+            <p>{erreurSalaire && erreurEnfants ? 'Vérifiez le salaire et le nombre d’enfants pour lancer le calcul.' :
+              erreurSalaire ? 'Vérifiez le salaire pour lancer le calcul.' : 'Vérifiez le nombre d’enfants pour lancer le calcul.'}</p>
           </div>
         )}
       </form>

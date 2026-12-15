@@ -13,7 +13,7 @@ test('les avis acceptent les noms réels et signalent les erreurs du champ conce
 });
 
 test('le message d’avis précise combien de caractères ajouter ou retirer', () => {
-  assert.match(validateFeedback('message', ' '), /Décris ta suggestion/);
+  assert.match(validateFeedback('message', ' '), /Décrivez votre suggestion/);
   assert.match(validateFeedback('message', '123456789'), /encore 1 caractère /);
   assert.match(validateFeedback('message', 'a'.repeat(2003)), /de 3 caractères/);
   assert.equal(validateFeedback('message', 'Avis détaillé'), '');
@@ -21,7 +21,7 @@ test('le message d’avis précise combien de caractères ajouter ou retirer', (
 });
 
 test('les saisies du calculateur distinguent vide, négatif et fractionnaire', () => {
-  assert.match(validateSalary(''), /Indique un salaire/);
+  assert.match(validateSalary(''), /Indiquez un salaire/);
   assert.match(validateSalary('-50'), /négatif/);
   assert.match(validateSalary('1e100'), /limite/);
   assert.match(validateSalary('', true), /en chiffres/);

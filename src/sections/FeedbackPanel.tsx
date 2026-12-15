@@ -9,13 +9,13 @@ const EMPTY = { name: '', email: '', message: '' };
 const FIELDS = ['name', 'email', 'message'] as const;
 type Field = typeof FIELDS[number];
 const SEND_ERRORS = {
-  offline: 'Tu es hors connexion. Ton avis est toujours là : reconnecte-toi avant de réessayer.',
-  timeout: 'Formspree n’a pas répondu à temps. Ton avis est conservé, mais l’envoi n’est pas confirmé.',
-  limited: 'Trop d’envois rapprochés. Attends un peu avant de réessayer : ton texte est conservé.',
-  unavailable: 'Le service d’avis est indisponible pour le moment. Ton texte est conservé.',
-  rejected: 'Le service d’avis a refusé le message. Vérifie ton e-mail et le contenu avant de réessayer.',
-  network: 'Impossible de joindre le service d’avis. Vérifie ta connexion puis réessaie.',
-  unconfirmed: 'Le service a répondu sans confirmer l’envoi. Ton texte est conservé.',
+  offline: 'Vous êtes hors connexion. Votre texte est conservé. Reconnectez-vous avant de réessayer.',
+  timeout: 'Formspree n’a pas répondu à temps. Votre texte est conservé, mais l’envoi n’est pas confirmé.',
+  limited: 'Trop d’envois rapprochés. Patientez avant de réessayer. Votre texte est conservé.',
+  unavailable: 'Le service d’avis est indisponible pour le moment. Votre texte est conservé.',
+  rejected: 'Le service d’avis a refusé le message. Vérifiez votre adresse e-mail et votre message avant de réessayer.',
+  network: 'Impossible de joindre le service d’avis. Vérifiez votre connexion, puis réessayez.',
+  unconfirmed: 'Le service a répondu sans confirmer l’envoi. Votre texte est conservé.',
 } as const;
 type SendError = keyof typeof SEND_ERRORS;
 type Status = 'idle' | 'pending' | 'success' | SendError;
@@ -114,8 +114,8 @@ export default function FeedbackPanel({ active }: { active: boolean }) {
     <div className="content-panel">
       <h2 className="section-title">Avis</h2>
       <p className="mb-6 text-secondary">
-        Une suggestion ou une erreur dans le calcul ? Décris ce que tu as vu, sans données salariales personnelles.
-        Ton nom, ton e-mail et ton message sont transmis à Formspree.
+        Une suggestion ou une erreur dans le calcul ? Décrivez ce que vous avez constaté, sans communiquer de données salariales personnelles.
+        Votre nom, votre adresse e-mail et votre message sont transmis à Formspree.
       </p>
       <span role="status" className="sr-only">
         {isSending ? 'Envoi du message en cours.' : status === 'success' ? 'Message envoyé.' : ''}
@@ -125,7 +125,7 @@ export default function FeedbackPanel({ active }: { active: boolean }) {
         <div className="feedback-success">
           <div aria-hidden="true" className="text-emerald-500 text-4xl mb-3">✓</div>
           <h3 className="text-lg font-semibold mb-2 text-success">Message envoyé !</h3>
-          <p className="text-sm text-secondary">Merci pour ton avis.</p>
+          <p className="text-sm text-secondary">Merci pour votre avis.</p>
           <button type="button" onClick={() => setStatus('idle')} className="primary-action mt-4 px-4 py-3">
             Écrire un autre message
           </button>
@@ -139,7 +139,7 @@ export default function FeedbackPanel({ active }: { active: boolean }) {
                 type="text" id="feedback-name" name="name" autoComplete="name" required
                 value={values.name} onChange={e => change('name', e.target.value)} onBlur={() => touch('name')}
                 aria-invalid={!!nameError || undefined} aria-describedby={nameError ? 'feedback-name-error' : undefined}
-                className="form-field" placeholder="Ton nom"
+                className="form-field" placeholder="Votre nom"
               />
               {nameError && <p id="feedback-name-error" className="mt-2 text-sm text-error">{nameError}</p>}
             </div>
@@ -160,7 +160,7 @@ export default function FeedbackPanel({ active }: { active: boolean }) {
                 value={values.message} onChange={e => change('message', e.target.value)} onBlur={() => touch('message')}
                 aria-invalid={!!messageError || undefined}
                 aria-describedby={messageError ? 'feedback-message-error feedback-count' : 'feedback-count'}
-                className="form-field feedback-message" placeholder="Ex. : en mode net → brut, je m’attendais à…"
+                className="form-field feedback-message" placeholder="Ex. : en mode net → brut, le résultat affiché…"
               />
               <div className="mt-2 flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm">
                 {messageError && <p id="feedback-message-error" className="text-error">{messageError}</p>}
