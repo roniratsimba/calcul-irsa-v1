@@ -3,7 +3,7 @@ import { CircleAlert, LoaderCircle } from 'lucide-react';
 import { track } from '@vercel/analytics';
 import { FEEDBACK_MESSAGE_MAX, isFeedbackReceipt, textLength, validateFeedback } from '../formValidation';
 
-const FEEDBACK_ENDPOINT = 'https://formspree.io/f/xpqgjgnq';
+const FEEDBACK_ENDPOINT = 'https://formspree.io/f/mljnnpeo';
 const SEND_TIMEOUT_MS = 15_000;
 const EMPTY = { name: '', email: '', message: '' };
 const FIELDS = ['name', 'email', 'message'] as const;
@@ -11,6 +11,7 @@ type Field = typeof FIELDS[number];
 const SEND_ERRORS = {
   offline: 'Vous êtes hors connexion. Votre texte est conservé. Reconnectez-vous avant de réessayer.',
   timeout: 'Formspree n’a pas répondu à temps. Votre texte est conservé, mais l’envoi n’est pas confirmé.',
+  restricted: 'Le service de réception a bloqué cet envoi. Votre message reste dans le formulaire.',
   limited: 'Trop d’envois rapprochés. Patientez avant de réessayer. Votre texte est conservé.',
   unavailable: 'Le service d’avis est indisponible pour le moment. Votre texte est conservé.',
   rejected: 'Le service d’avis a refusé le message. Vérifiez votre adresse e-mail et votre message avant de réessayer.',
@@ -81,6 +82,7 @@ export default function FeedbackPanel({ active }: { active: boolean }) {
       });
       if (!response.ok) {
         if (response.status === 429) reportFailure('limited');
+        else if (response.status === 451) reportFailure('restricted');
         else if ([400, 422].includes(response.status)) reportFailure('rejected');
         else reportFailure('unavailable');
         return;
