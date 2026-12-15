@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { CircleAlert } from 'lucide-react';
 import { track } from '@vercel/analytics';
+import { validateChildren, validateSalary } from '../formValidation';
 import { calculerIRSA, calculerDepuisNet, calculerCotisations, type IRSAResultat } from '../irsaCalculator';
 
 type CalcModeType = 'brutToNet' | 'netToBrut';
@@ -13,31 +14,48 @@ export default function CalculatorPanel({ active }: { active: boolean }) {
   const [nombreEnfants, setNombreEnfants] = useState<string>('0');
   const [resultat, setResultat] = useState<IRSAResultat | null>(null);
 
-  const [erreur, setErreur] = useState<{ salaire: boolean; enfants: boolean } | null>(null);
+  const [salaireTouche, setSalaireTouche] = useState(false);
+  const [enfantsTouches, setEnfantsTouches] = useState(false);
+  const [salaireBadInput, setSalaireBadInput] = useState(false);
+  const [enfantsBadInput, setEnfantsBadInput] = useState(false);
+  const [echecCalcul, setEchecCalcul] = useState(false);
   const [erreurId, setErreurId] = useState(0);
   const [calculId, setCalculId] = useState(0);
 
   const handleModeChange = (mode: CalcModeType) => {
     setCalcMode(mode);
-    setErreur(null);
+    setSalaireTouche(false);
+    setSalaireBadInput(false);
+    setEchecCalcul(false);
     setResultat(null);
     track('Changement_Mode_Calcul', { mode });
   };
 
-  const handleCalcul = () => {
-    const montant = calcMode === 'brutToNet' ? salaireBrut : salaireNet;
-    const valeur = Number(montant);
-    const enfantsValue = Number(nombreEnfants);
-    const salaireInvalide = !montant.trim() || !Number.isFinite(valeur) || valeur < 0 ||
-      valeur > Number.MAX_SAFE_INTEGER / 4;
-    const enfantsInvalides = !Number.isSafeInteger(enfantsValue) || enfantsValue < 0;
-    if (salaireInvalide || enfantsInvalides) {
+  const montant = calcMode === 'brutToNet' ? salaireBrut : salaireNet;
+  const erreurSalaire = validateSalary(montant, salaireBadInput);
+  const erreurEnfants = validateChildren(nombreEnfants, enfantsBadInput);
+  const afficherErreurSalaire = salaireTouche && !!erreurSalaire;
+  const afficherErreurEnfants = enfantsTouches && !!erreurEnfants;
+
+  const handleCalcul = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const salaryInput = form.elements.namedItem('salaire') as HTMLInputElement;
+    const childrenInput = form.elements.namedItem('enfants') as HTMLInputElement;
+    const salaryError = validateSalary(salaryInput.value, salaryInput.validity.badInput);
+    const childrenError = validateChildren(childrenInput.value, childrenInput.validity.badInput);
+    const valeur = Number(salaryInput.value);
+    const enfantsValue = Number(childrenInput.value);
+    if (salaryError || childrenError) {
       setResultat(null);
-      setErreur({ salaire: salaireInvalide, enfants: enfantsInvalides });
+      setSalaireTouche(true);
+      setEnfantsTouches(true);
+      setEchecCalcul(true);
       setErreurId(id => id + 1);
+      requestAnimationFrame(() => (salaryError ? salaryInput : childrenInput).focus());
       return;
     }
-    setErreur(null);
+    setEchecCalcul(false);
     if (calcMode === 'brutToNet') {
       const { cnaps, sanitaire } = calculerCotisations(valeur, avecSanitaire);
       setResultat(calculerIRSA(valeur, cnaps, sanitaire, enfantsValue));
@@ -56,12 +74,12 @@ export default function CalculatorPanel({ active }: { active: boolean }) {
   const modifierSaisie = (modifier: () => void) => {
     modifier();
     setResultat(null);
-    setErreur(null);
+    setEchecCalcul(false);
   };
   const brutSaisi = Number(salaireBrut);
   const cotisationsAffichees = calcMode === 'netToBrut'
     ? resultat
-    : salaireBrut.trim() && Number.isFinite(brutSaisi) && brutSaisi >= 0
+    : !erreurSalaire
       ? calculerCotisations(brutSaisi, avecSanitaire)
       : null;
 
@@ -96,104 +114,122 @@ export default function CalculatorPanel({ active }: { active: boolean }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-        {/* Salaire Input (Brut or Net based on mode) */}
-        <div>
-          <label className="field-label" htmlFor="irsa-salaire">
-            {calcMode === 'brutToNet' ? 'Salaire Brut (Ar)' : 'Salaire Net souhaité (Ar)'}
-          </label>
-          <input
-            id="irsa-salaire"
-            type="number"
-            aria-invalid={erreur?.salaire || undefined}
-            aria-describedby={erreur?.salaire ? 'irsa-erreur' : undefined}
-            min="0"
-            step="any"
-            value={calcMode === 'brutToNet' ? salaireBrut : salaireNet}
-            onChange={(e) => modifierSaisie(() => calcMode === 'brutToNet' ? setSalaireBrut(e.target.value) : setSalaireNet(e.target.value))}
-            className="form-field"
-            placeholder={calcMode === 'brutToNet' ? 'Ex: 500000' : 'Ex: 400000'}
-          />
-        </div>
-
-        {/* Nombre d'enfants */}
-        <div>
-          <label className="field-label" htmlFor="irsa-enfants">
-            Nombre d'enfants à charge
-          </label>
-          <input
-            id="irsa-enfants"
-            type="number"
-            aria-invalid={erreur?.enfants || undefined}
-            aria-describedby={erreur?.enfants ? 'irsa-erreur' : undefined}
-            value={nombreEnfants}
-            onChange={(e) => modifierSaisie(() => setNombreEnfants(e.target.value))}
-            min="0"
-            className="form-field"
-            placeholder="Ex: 2"
-          />
-          <p className="text-xs mt-1 text-secondary">Réduction de 2 000 Ar par enfant</p>
-        </div>
-
-        {/* Cotisation CNaPS */}
-        <div className="md:col-span-2">
-          <div className="calculator-option">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="font-medium text-label">Cotisation CNaPS</p>
-                <p className="text-sm text-secondary">1% du salaire brut (obligatoire, plafonné à 2 400 000 Ar)</p>
-              </div>
-              <span className="font-bold text-accent-value">
-                {cotisationsAffichees ? formatAr(cotisationsAffichees.cnaps, true) : 'Après calcul'}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Cotisation Sanitaire */}
-        <div className="md:col-span-2">
-          <div className="calculator-option">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="font-medium text-label">Cotisation Sanitaire (OSTIE)</p>
-                <p className="text-sm text-secondary">1% du salaire brut (optionnel, plafonné à 2 400 000 Ar)</p>
-              </div>
-              <div className="flex shrink-0 items-center justify-between gap-4">
-                <span className="font-bold text-accent-value">
-                  {!avecSanitaire ? '0 Ar' : cotisationsAffichees ? formatAr(cotisationsAffichees.sanitaire, true) : 'Après calcul'}
-                </span>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input
-                    type="checkbox"
-                    aria-label="Inclure la cotisation sanitaire OSTIE"
-                    checked={avecSanitaire}
-                    onChange={(e) => modifierSaisie(() => setAvecSanitaire(e.target.checked))}
-                    className="sr-only peer"
-                  />
-                  <span className="option-switch" aria-hidden="true" />
-                </label>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <button
-        onClick={handleCalcul}
-        className="w-full px-6 py-4 primary-action"
-      >
-        {calcMode === 'brutToNet' ? 'Calculer l\'IRSA' : 'Calculer le salaire brut'}
-      </button>
-
-      {erreur && (
-        <div key={erreurId} id="irsa-erreur" role="alert" className="irsa-form-error text-error">
-          <CircleAlert aria-hidden="true" size={20} className="shrink-0" />
+      <form noValidate onSubmit={handleCalcul}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          {/* Salaire Input (Brut or Net based on mode) */}
           <div>
-            {erreur.salaire && <p>Saisis un salaire valide, positif ou nul.</p>}
-            {erreur.enfants && <p>Saisis un nombre entier d’enfants, positif ou nul.</p>}
+            <label className="field-label" htmlFor="irsa-salaire">
+              {calcMode === 'brutToNet' ? 'Salaire Brut (Ar)' : 'Salaire Net souhaité (Ar)'}
+            </label>
+            <input
+              id="irsa-salaire"
+              name="salaire"
+              type="number"
+              inputMode="decimal"
+              aria-invalid={afficherErreurSalaire || undefined}
+              aria-describedby={afficherErreurSalaire ? 'irsa-salaire-error' : undefined}
+              min="0"
+              step="any"
+              value={montant}
+              onChange={e => {
+                const { value, validity } = e.currentTarget;
+                setSalaireBadInput(validity.badInput);
+                setSalaireTouche(true);
+                modifierSaisie(() => calcMode === 'brutToNet' ? setSalaireBrut(value) : setSalaireNet(value));
+              }}
+              onBlur={() => setSalaireTouche(true)}
+              className="form-field"
+              placeholder={calcMode === 'brutToNet' ? 'Ex: 500000' : 'Ex: 400000'}
+            />
+            {afficherErreurSalaire && <p id="irsa-salaire-error" className="mt-2 text-sm text-error">{erreurSalaire}</p>}
+          </div>
+
+          {/* Nombre d'enfants */}
+          <div>
+            <label className="field-label" htmlFor="irsa-enfants">
+              Nombre d'enfants à charge
+            </label>
+            <input
+              id="irsa-enfants"
+              name="enfants"
+              type="number"
+              inputMode="numeric"
+              aria-invalid={afficherErreurEnfants || undefined}
+              aria-describedby={afficherErreurEnfants ? 'irsa-enfants-error irsa-enfants-info' : 'irsa-enfants-info'}
+              value={nombreEnfants}
+              onChange={e => {
+                const { value, validity } = e.currentTarget;
+                setEnfantsBadInput(validity.badInput);
+                setEnfantsTouches(true);
+                modifierSaisie(() => setNombreEnfants(value));
+              }}
+              onBlur={() => setEnfantsTouches(true)}
+              min="0"
+              className="form-field"
+              placeholder="Ex: 2"
+            />
+            {afficherErreurEnfants && <p id="irsa-enfants-error" className="mt-2 text-sm text-error">{erreurEnfants}</p>}
+            <p id="irsa-enfants-info" className="text-xs mt-1 text-secondary">Réduction de 2 000 Ar par enfant</p>
+          </div>
+
+          {/* Cotisation CNaPS */}
+          <div className="md:col-span-2">
+            <div className="calculator-option">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="font-medium text-label">Cotisation CNaPS</p>
+                  <p className="text-sm text-secondary">1% du salaire brut (obligatoire, plafonné à 2 400 000 Ar)</p>
+                </div>
+                <span className="font-bold text-accent-value">
+                  {cotisationsAffichees ? formatAr(cotisationsAffichees.cnaps, true) : 'Après calcul'}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Cotisation Sanitaire */}
+          <div className="md:col-span-2">
+            <div className="calculator-option">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-medium text-label">Cotisation Sanitaire (OSTIE)</p>
+                  <p className="text-sm text-secondary">1% du salaire brut (optionnel, plafonné à 2 400 000 Ar)</p>
+                </div>
+                <div className="flex shrink-0 items-center justify-between gap-4">
+                  <span className="font-bold text-accent-value">
+                    {!avecSanitaire ? '0 Ar' : cotisationsAffichees ? formatAr(cotisationsAffichees.sanitaire, true) : 'Après calcul'}
+                  </span>
+                  <label className="relative inline-flex items-center cursor-pointer">
+                    <input
+                      type="checkbox"
+                      aria-label="Inclure la cotisation sanitaire OSTIE"
+                      checked={avecSanitaire}
+                      onChange={(e) => modifierSaisie(() => setAvecSanitaire(e.target.checked))}
+                      className="sr-only peer"
+                    />
+                    <span className="option-switch" aria-hidden="true" />
+                  </label>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-      )}
+
+        <button
+          type="submit"
+          className="w-full px-6 py-4 primary-action"
+        >
+          {calcMode === 'brutToNet' ? 'Calculer l\'IRSA' : 'Calculer le salaire brut'}
+        </button>
+
+        {echecCalcul && (erreurSalaire || erreurEnfants) && (
+          <div key={erreurId} role="alert" className="irsa-form-error text-error">
+            <CircleAlert aria-hidden="true" size={20} className="shrink-0" />
+            <p>{erreurSalaire && erreurEnfants ? 'Vérifie le salaire et le nombre d’enfants pour lancer le calcul.' :
+              erreurSalaire ? 'Vérifie le salaire pour lancer le calcul.' : 'Vérifie le nombre d’enfants pour lancer le calcul.'}</p>
+          </div>
+        )}
+      </form>
 
       {/* Résultats */}
       {resultat && (
